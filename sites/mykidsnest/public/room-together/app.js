@@ -8,6 +8,18 @@
   const print = document.getElementById('print-plan');
   const reset = document.getElementById('reset-plan');
   const ALLOWED_AGES = new Set(['3–4 years', '5–6 years', '7–9 years', '10+ years']);
+  const ALLOWED_SIZES = new Set(['small', 'medium', 'large', 'unknown']);
+  const ALLOWED_BUDGETS = new Set(['reuse', 'low', 'flexible']);
+  const ALLOWED_NEEDS = new Set(['play', 'read', 'order', 'refresh']);
+  const ALLOWED_THEMES = new Set(['ocean', 'space', 'forest']);
+
+  // Pre-select bounded theme if arrived from /ocean/, /space/, or /forest/
+  const queryWorld = new URLSearchParams(location.search).get('world');
+  if (ALLOWED_THEMES.has(queryWorld)) {
+    const radio = form.querySelector(`input[name="theme"][value="${queryWorld}"]`);
+    if (radio) radio.checked = true;
+  }
+
   const themeInfo = {
     ocean: { name: 'Ocean', activity: 'Draw one sea creature together. Put the drawing in a reading or activity corner and invent a short story about it.' },
     space: { name: 'Space', activity: 'Choose a planet together and make a paper mission map for the room. Keep the activity away from the resting area.' },
@@ -39,15 +51,23 @@
     e.preventDefault();
     const data = new FormData(form);
     const age = String(data.get('age') || '');
-    if (!ALLOWED_AGES.has(age)) { error.hidden = false; document.getElementById('age').focus(); return; }
+    const size = String(data.get('size') || 'small');
+    const budget = String(data.get('budget') || 'reuse');
+    const need = String(data.get('need') || 'play');
+    const themeKey = String(data.get('theme') || 'ocean');
+    if (!ALLOWED_AGES.has(age) || !ALLOWED_SIZES.has(size) || !ALLOWED_BUDGETS.has(budget) || !ALLOWED_NEEDS.has(need) || !ALLOWED_THEMES.has(themeKey)) {
+      error.hidden = false;
+      document.getElementById('age').focus();
+      return;
+    }
     error.hidden = true;
-    const theme = themeInfo[String(data.get('theme'))] || themeInfo.ocean;
+    const theme = themeInfo[themeKey];
     title.textContent = `${theme.name} room · age ${age}`;
     const ul = document.createElement('ul');
-    ul.appendChild(bullet('Parent starts with the space', sizeAdvice[String(data.get('size'))] || sizeAdvice.unknown));
-    ul.appendChild(bullet('Practical priority', needs[String(data.get('need'))] || needs.play));
+    ul.appendChild(bullet('Parent starts with the space', sizeAdvice[size]));
+    ul.appendChild(bullet('Practical priority', needs[need]));
     ul.appendChild(bullet('Make one choice together', theme.activity));
-    ul.appendChild(bullet('Keep costs grounded', budgetAdvice[String(data.get('budget'))] || budgetAdvice.reuse));
+    ul.appendChild(bullet('Keep costs grounded', budgetAdvice[budget]));
     ul.appendChild(bullet('Close the loop', 'After trying it, ask the parent what worked, then choose one small change together. Keep bright or moving projection effects for supervised exploration periods, not sleep time.'));
     ul.appendChild(bullet('Safety always comes first', 'Check furniture anchoring, windows, cords, trip hazards, electrical access, appropriate lighting and age-specific needs before changing the room.'));
     body.replaceChildren(ul);

@@ -48,12 +48,12 @@ test('trust, routing and sitemap entries exist; private endpoints stay no-store 
  for(const slug of ['parents','room-together','request','about','contact','privacy','safety','faq','terms']){
   assert.ok(fs.existsSync(path.join(publicRoot,slug,'index.html')));const response=await worker.fetch(new Request('https://mykidsnest.com/'+slug),assets);assert.equal(response.status,308);assert.equal(response.headers.get('Location'),'https://mykidsnest.com/'+slug+'/');
  }
- const sitemap=fs.readFileSync(path.join(publicRoot,'sitemap.xml'),'utf8');assert.match(sitemap,/https:\/\/mykidsnest.com\/parents\//);assert.doesNotMatch(sitemap,/\/request\//);assert.doesNotMatch(sitemap,/\/room-together\//);
+ const sitemap=fs.readFileSync(path.join(publicRoot,'sitemap.xml'),'utf8');assert.match(sitemap,/https:\/\/mykidsnest.com\/parents\//);assert.match(sitemap,/https:\/\/mykidsnest.com\/room-together\//);assert.doesNotMatch(sitemap,/\/request\//);
  const response=await worker.fetch(new Request('https://mykidsnest.com/api/inquiry-token'),{});assert.equal(response.status,503);assert.equal(response.headers.get('Cache-Control'),'no-store');assert.equal(response.headers.get('X-Robots-Tag'),'noindex');
 });
-test('room-together staging route is parent-operated, non-indexed until approved, and has zero PII or telemetry',async()=>{
+test('room-together route is parent-operated, public-ready, and has zero PII or telemetry',async()=>{
  const html=fs.readFileSync(path.join(publicRoot,'room-together/index.html'),'utf8');
- assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
+ assert.match(html,/<meta name="robots" content="index,follow">/);
  assert.match(html,/<link rel="canonical" href="https:\/\/mykidsnest\.com\/room-together\/">/);
  assert.doesNotMatch(html,/<textarea|type="file"|name="child/i);
  for(const field of ['name="age"','name="size"','name="budget"','name="need"','name="theme"'])assert.match(html,new RegExp(field));
@@ -62,4 +62,7 @@ test('room-together staging route is parent-operated, non-indexed until approved
  const css=fs.readFileSync(path.join(publicRoot,'room-together/styles.css'),'utf8');
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css,/@media print/);
+ const home=fs.readFileSync(path.join(publicRoot,'index.html'),'utf8');
+ assert.match(home,/Start Your Room Together Plan/);
+ assert.match(home,/href="\/room-together\/"/);
 });
