@@ -7,6 +7,7 @@
   const error = document.getElementById('form-error');
   const print = document.getElementById('print-plan');
   const reset = document.getElementById('reset-plan');
+  const themeLink = document.getElementById('result-theme');
   const ALLOWED_AGES = new Set(['3–4 years', '5–6 years', '7–9 years', '10+ years']);
   const ALLOWED_SIZES = new Set(['small', 'medium', 'large', 'unknown']);
   const ALLOWED_BUDGETS = new Set(['reuse', 'low', 'flexible']);
@@ -47,6 +48,10 @@
     const strong = document.createElement('strong'); strong.textContent = label + ': ';
     li.appendChild(strong);li.appendChild(document.createTextNode(value));return li;
   }
+  // Local signals carry no form answers and do not contact an analytics service.
+  form.addEventListener('input', () => {
+    document.dispatchEvent(new Event('mkn:planner_started'));
+  }, { once: true });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(form);
@@ -71,7 +76,10 @@
     ul.appendChild(bullet('Close the loop', 'After trying it, ask the parent what worked, then choose one small change together. Keep bright or moving projection effects for supervised exploration periods, not sleep time.'));
     ul.appendChild(bullet('Safety always comes first', 'Check furniture anchoring, windows, cords, trip hazards, electrical access, appropriate lighting and age-specific needs before changing the room.'));
     body.replaceChildren(ul);
+    themeLink.href = `/${themeKey}/`;
+    themeLink.textContent = `Explore the ${theme.name} world`;
     result.hidden = false;
+    document.dispatchEvent(new Event('mkn:planner_completed'));
     result.focus();
     result.scrollIntoView({behavior: 'smooth', block: 'start'});
   });

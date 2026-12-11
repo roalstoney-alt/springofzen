@@ -8,7 +8,7 @@ const WORLD_ALIASES = new Map([
   ["/forest-room", "/forest/"],
   ["/forest-room/", "/forest/"]
 ]);
-const CLEAN_ROUTES = new Set(["/ocean", "/space", "/forest", "/parents", "/room-together", "/request", "/about", "/contact", "/privacy", "/safety", "/faq", "/terms"]);
+const CLEAN_ROUTES = new Set(["/ocean", "/space", "/forest", "/parents", "/room-together", "/request", "/about", "/contact", "/privacy", "/safety", "/faq", "/terms", "/room-designs/vintage-circus", "/professionals"]);
 
 function redirect(url, status) {
   return new Response(null, {
