@@ -1,0 +1,9 @@
+.plan-next { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.plan-next h4 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.plan-next p { margin: .25rem 0; }
+.plan-next a { color: #244f3c; font-weight: 650; text-underline-offset: .16em; }
+.plan-shop { margin-top: .65rem; }
+.plan-shop summary { cursor: pointer; color: #244f3c; font-weight: 650; }
+.plan-next [data-package-actions] { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.plan-next [data-package-actions] a { display: inline-flex; align-items: center; min-height: 44px; }
+@media print { .plan-next { display: none; } }
