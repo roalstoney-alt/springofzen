@@ -29,7 +29,10 @@ test('original routes, aliases, www redirects, query strings, methods and 404 re
 test('all public documents keep same-origin metadata, no remote runtime references or commerce schema',()=>{
  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(dir,x.name)):[path.join(dir,x.name)]);
  for(const file of walk(publicRoot).filter(f=>/\.(html|css|js)$/.test(f))){const source=fs.readFileSync(file,'utf8');assert.doesNotMatch(source,/springofzen\.com|<iframe|@import\s+url\(https?:/i,file);
-  for(const match of source.matchAll(/(?:src|href)="(https?:[^"\s]+)"/g))assert.equal(new URL(match[1]).hostname,'mykidsnest.com',file);
+  for(const match of source.matchAll(/(?:src|href)="(https?:[^"\s]+)"/g)){
+   if(file===path.join(publicRoot,'professionals/index.html')&&match[0].startsWith('href=')&&match[1]==='https://www.etsy.com/messages/new?with_id=1298341468&amp;referring_id=68373423&amp;referring_type=shop&amp;recipient_id=1298341468')continue;
+   assert.equal(new URL(match[1]).hostname,'mykidsnest.com',file);
+  }
   if(file.endsWith('.html')&&!file.includes('/404/'))assert.match(source,/<link rel="canonical" href="https:\/\/mykidsnest\.com\//);
  }
 });
@@ -65,4 +68,14 @@ test('room-together route is parent-operated, public-ready, and has zero PII or 
  const home=fs.readFileSync(path.join(publicRoot,'index.html'),'utf8');
  assert.match(home,/Start Your Room Together Plan/);
  assert.match(home,/href="\/room-together\/"/);
+});
+
+test('professionals page has verified trade email and family Etsy contact without exposing the forwarding address',()=>{
+ const html=fs.readFileSync(path.join(publicRoot,'professionals/index.html'),'utf8');
+ assert.equal([...html.matchAll(/href="mailto:trade@mykidsnest\.com\?subject=MyKidsNest%20trade%20inquiry"/g)].length,2);
+ assert.ok(html.includes('href="https://www.etsy.com/messages/new?with_id=1298341468&amp;referring_id=68373423&amp;referring_type=shop&amp;recipient_id=1298341468"'));
+ assert.doesNotMatch(html,/currently unavailable|roalstoney@gmail\.com/i);
+ assert.match(html,/id="trade-inquiries"/);
+ assert.match(html,/AI-assisted concept artwork/);
+ assert.match(html,/not a measured construction plan or a certified safety assessment/);
 });
